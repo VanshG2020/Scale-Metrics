@@ -19,4 +19,13 @@ After changing Vercel environment variables, redeploy the production deployment.
 Open /admin.html. The dashboard supports enquiries, quotations, orders, services, portfolio entries, and reviews. All admin APIs require an authenticated, allowlisted Google account. Records are stored in MongoDB.
 
 ## Local development
-Run npm install, configure .env, run npm run check, then npm start. Live deployment and database tests must be completed against your own configured services.
+Use Node.js 20+ and run `npm ci`. Copy `.env.example` to `.env`, configure the variables, then run `npm run check`, `npm test` and `npm start`. The tests simulate database failures and Google identities without using production services.
+
+## Checking a deployment
+Open `/api/health`. A 200 response with `{"database":true}` means the app can read its records. A 503 response includes a diagnostic code.
+
+- `DB_AUTH_FAILED` means Atlas rejected the database login. Check the cluster and database user in the production MONGO_URI. Encode the username and password individually as URI components exactly once. Atlas normally authenticates its database users against `admin`.
+- `DB_ACCESS_DENIED` means the database user needs access to the selected database. Use the `readWrite` role on `scale_metrics`. The app uses that database when the URI has no database path.
+- `DB_CONFIG` indicates a missing or invalid connection string. `DB_UNAVAILABLE` indicates another connection or database error. Check the function log and the Atlas cluster and network settings.
+
+The contact form confirms delivery only after MongoDB acknowledges the write. To verify the full flow, submit a test message and check its contents in the admin dashboard. The public page can load even if the database is unavailable.
