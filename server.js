@@ -1,15 +1,15 @@
 require('dotenv').config();
 const express=require('express'),mongoose=require('mongoose'),session=require('express-session'),MongoStore=require('connect-mongo'),bcrypt=require('bcryptjs'),{rateLimit}=require('express-rate-limit');
 const path=require('path'),{randomBytes}=require('crypto'),app=express();
-const {MONGO_URI,SESSION_SECRET,ADMIN_PASSWORD,NODE_ENV}=process.env;
+const {MONGO_URI,SESSION_SECRET,ADMIN_PASSWORD,GOOGLE_CLIENT_ID,NODE_ENV}=process.env;
 const hasAdminConfig=Boolean(SESSION_SECRET&&SESSION_SECRET.length>=32&&ADMIN_PASSWORD&&ADMIN_PASSWORD.length>=12);
 if(NODE_ENV==='production')app.set('trust proxy',1);
 app.disable('x-powered-by');
 app.use(express.json({limit:'16kb'}));
 const sessionOptions={secret:hasAdminConfig?SESSION_SECRET:randomBytes(32).toString('hex'),resave:false,saveUninitialized:false,cookie:{httpOnly:true,sameSite:'strict',secure:NODE_ENV==='production',maxAge:3600000}};
 if(MONGO_URI)sessionOptions.store=MongoStore.create({mongoUrl:MONGO_URI});
-app.use(session(sessionOptions));
 app.use(express.static(path.join(__dirname,'public')));
+app.use(session(sessionOptions));
 const kinds=['enquiry','quotation','order','service','portfolio','review'],statuses=['New','In progress','Completed','Published','Draft'];
 const Record=mongoose.models.Record||mongoose.model('Record',new mongoose.Schema({kind:{type:String,enum:kinds,required:true},name:{type:String,required:true,maxlength:200},email:{type:String,maxlength:254},message:{type:String,maxlength:4000},status:{type:String,enum:statuses,default:'New'}},{timestamps:true}));
 const clean=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
