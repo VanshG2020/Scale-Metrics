@@ -32,6 +32,7 @@ async function initialize(){
  return initPromise;
 }
 app.use('/api',(q,s,n)=>{if(['POST','PUT','DELETE'].includes(q.method)&&q.get('sec-fetch-site')==='cross-site')return s.sendStatus(403);n()});
+app.get('/api/config',(q,s)=>s.json({googleClientId:GOOGLE_CLIENT_ID||''}));
 app.get('/api/health',wrap(async(q,s)=>{await initialize();s.json({database:mongoose.connection.readyState===1})}));
 app.get('/api/catalog',wrap(async(q,s)=>{await initialize();s.json(await Record.find({kind:{$in:['service','portfolio','review']},status:'Published'}).select('kind name message'))}));
 app.post('/api/contact',rateLimit({windowMs:600000,limit:15}),wrap(async(q,s)=>{await initialize();const d=data(q.body);if(!d.name||!d.message||!/^\S+@\S+\.\S+$/.test(d.email))return s.status(400).json({error:'Valid name, email and message required'});await Record.create({...d,kind:q.body.kind==='quotation'?'quotation':'enquiry'});s.status(201).json({ok:true})}));
