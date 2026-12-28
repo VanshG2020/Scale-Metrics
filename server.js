@@ -20,6 +20,26 @@ app.get('/api/health',(q,s)=>s.json({database:mongoose.connection.readyState===1
 app.get('/api/catalog',wrap(async(q,s)=>s.json(await Record.find({kind:{$in:['service','portfolio','review']},status:'Published'}).select('kind name message'))));
 app.post('/api/contact',rateLimit({windowMs:600000,limit:15}),wrap(async(q,s)=>{const d=data(q.body);if(!d.name||!d.message||!/^\S+@\S+\.\S+$/.test(d.email))return s.status(400).json({error:'Valid name, email and message required'});await Record.create({...d,kind:q.body.kind==='quotation'?'quotation':'enquiry'});s.status(201).json({ok:true})}));
 let hash;
+let initPromise;
+async function initialize(){
+  if(!initPromise) initPromise=(async()=>{
+    await mongoose.connect(MONGO_URI);
+    hash=await bcrypt.hash(ADMIN_PASSWORD,12);
+    if(!await Record.exists({kind:'service'})) await Record.insertMany([
+      ['Search Engine Optimization','Improve organic visibility'],
+      ['Social Media Marketing','Connect with your audience'],
+      ['Content Marketing','Create meaningful content'],
+      ['Paid Advertising','Google Ads and Meta Ads']
+    ].map(([name,message])=>({kind:'service',name,message,status:'Published'})));
+  })().catch(error=>{initPromise=null;throw error});
+  return initPromise;
+}
+app.use('/api',wrap(async(q,s)=>{
+  await initialize();
+}));
+app.get('/api/health',(q,s)=>s.json({database:mongoose.connection.readyState===1}));
+app.get('/api/catalog',wrap(async(q,s)=>s.json(await Record.find({kind:{$in:['service','portfolio','review']},status:'Published'}).select('kind name message'))));
+app.post('/api/contact',rateLimit({windowMs:600000,limit:15}),wrap(async(q,s)=>{const d=data(q.body);if(!d.name||!d.message||!/^\S+@\S+\.\S+$/.test(d.email))return s.status(400).json({error:'Valid name, email and message required'});await Record.create({...d,kind:q.body.kind==='quotation'?'quotation':'enquiry'});s.status(201).json({ok:true})}));
 app.post('/api/login',rateLimit({windowMs:900000,limit:10}),wrap(async(q,s)=>{if(!await bcrypt.compare(clean(q.body.password,200),hash))return s.status(401).json({error:'Invalid password'});q.session.regenerate(e=>{if(e)return s.sendStatus(500);q.session.admin=true;q.session.save(e=>e?s.sendStatus(500):s.json({ok:true}))})}));
 app.post('/api/logout',(q,s)=>q.session.destroy(()=>s.json({ok:true})));
 app.get('/api/admin',auth,wrap(async(q,s)=>s.json(await Record.find().sort({createdAt:-1}))));
@@ -27,4 +47,7 @@ app.post('/api/admin',auth,wrap(async(q,s)=>s.status(201).json(await Record.crea
 app.put('/api/admin/:id',auth,wrap(async(q,s)=>{const r=await Record.findByIdAndUpdate(q.params.id,{...data(q.body),status:q.body.status},{new:true,runValidators:true});if(!r)return s.sendStatus(404);s.json(r)}));
 app.delete('/api/admin/:id',auth,wrap(async(q,s)=>{await Record.findByIdAndDelete(q.params.id);s.json({ok:true})}));
 app.use((e,q,s,n)=>{console.error(e.name);s.status(e.name==='ValidationError'||e.name==='CastError'?400:500).json({error:'Request could not be completed'})});
-(async()=>{await mongoose.connect(MONGO_URI);hash=await bcrypt.hash(ADMIN_PASSWORD,12);if(!await Record.exists({kind:'service'}))await Record.insertMany(['Search Engine Optimization|Improve organic visibility','Social Media Marketing|Connect with your audience','Content Marketing|Create meaningful content','Paid Advertising|Google Ads and Meta Ads'].map(x=>{const [name,message]=x.split('|');return {kind:'service',name,message,status:'Published'}}));app.listen(process.env.PORT||3000)})().catch(e=>{console.error(e.message);process.exit(1)});
+if(require.main===module && !process.env.VERCEL){
+  initialize().then(()=>app.listen(process.env.PORT||3000)).catch(e=>{console.error(e.message);process.exit(1)});
+}
+module.exports=app;
