@@ -6,7 +6,6 @@
     "start": "node server.js",
     "test": "node --test",
     "seed:demo": "node scripts/seed-demo.js",
-    "vercel-build": "node scripts/seed-demo.js --aat-deployment",
     "check": "node --check server.js && node --check public/app.js && node --check public/admin.js"
   },
   "dependencies": {

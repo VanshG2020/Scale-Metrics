@@ -32,9 +32,6 @@ async function importDemo() {
 }
 
 async function main() {
-  const deploy = process.argv.includes('--aat-deployment');
-  if (deploy && (process.env.VERCEL_ENV !== 'production' ||
-      process.env.VERCEL_PROJECT_PRODUCTION_URL !== 'scalemetricsaat.vercel.app')) return;
   const uri = process.env.MONGO_URI?.trim();
   if (!uri) throw new Error('Missing database configuration');
   const options = { serverSelectionTimeoutMS: 10000, maxPoolSize: 3 };
@@ -43,21 +40,16 @@ async function main() {
     options.authSource = 'admin';
   }
   await mongoose.connect(uri, options);
-  if (deploy) {
-    // Only run against the already populated AAT catalog.
-    const names = ['Search Engine Optimization', 'Social Media Marketing', 'Content Marketing', 'Paid Advertising'];
-    const existing = await Record.distinct('name', { kind: 'service', name: { $in: names } });
-    if (existing.length !== names.length) throw new Error('Unexpected catalog');
-  }
+  await Record.init();
   const count = await importDemo();
   console.log('Demo records inserted and verified:', count);
 }
 
 if (require.main === module) {
   main().catch(error => {
-    // Connection details and records must stay out of build logs.
+    // Keep database credentials and record contents out of logs.
     console.error('Demo import failed', error.name, error.code || '');
     process.exitCode = 1;
   }).finally(() => mongoose.disconnect());
 }
-module.exports = { records, importDemo };
+module.exports = { records };

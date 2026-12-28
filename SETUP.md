@@ -29,3 +29,10 @@ Open `/api/health`. A 200 response with `{"database":true}` means the app can re
 - `DB_CONFIG` indicates a missing or invalid connection string. `DB_UNAVAILABLE` indicates another connection or database error. Check the function log and the Atlas cluster and network settings.
 
 The contact form confirms delivery only after MongoDB acknowledges the write. To verify the full flow, submit a test message and check its contents in the admin dashboard. The public page can load even if the database is unavailable.
+
+## Optional demo data
+The Scale Metrics AAT site already has a sample dataset. Normal builds do not import it. To populate another demo database, configure `MONGO_URI` for a MongoDB replica set or Atlas cluster. Start the app and open the homepage once to load the four standard services. Run `npm run seed:demo` from the project directory to add 30 fictional records in a single transaction.
+
+The import includes eight enquiries, six quotations, six orders, four additional services, three portfolio projects and three sample reviews. One review is published and two are drafts. The public catalog includes only published services, projects and reviews. Search the dashboard for `example.com` to find the fictional client records, or search for a company name to follow its enquiry, quotation and order.
+
+The script checks the inserted records before committing. It skips the batch if any of its original record IDs are present, preserving edits and individual deletions. Removing every sample record allows a fresh manual import.
