@@ -36,3 +36,30 @@ The Scale Metrics AAT site already has a sample dataset. Normal builds do not im
 The import includes eight enquiries, six quotations, six orders, four additional services, three portfolio projects and three sample reviews. One review is published and two are drafts. The public catalog includes only published services, projects and reviews. Search the dashboard for `example.com` to find the fictional client records, or search for a company name to follow its enquiry, quotation and order.
 
 The script checks the inserted records before committing. It skips the batch if any of its original record IDs are present, preserving edits and individual deletions. Removing every sample record allows a fresh manual import.
+
+## Database for the workflow
+
+Connect to a MongoDB replica set or Atlas with transaction support. For a separate local instance with MongoDB and mongosh installed, these example commands use the port and set name in `.env.example`. Use a database directory outside this repository.
+
+```sh
+mkdir -p "$HOME/sm-mongo"
+mongod --dbpath "$HOME/sm-mongo" --bind_ip 127.0.0.1 --port 27229 --replSet demo
+```
+
+In another terminal, initialise the replica set once. Wait for it to become primary.
+
+```sh
+mongosh --host 127.0.0.1 --port 27229 --eval 'rs.initiate({_id:"demo",members:[{_id:0,host:"127.0.0.1:27229"}]})'
+mongosh --host 127.0.0.1 --port 27229 --eval 'db.hello().isWritablePrimary'
+npm run test:flow
+```
+
+The workflow suite uses a randomly named database on this loopback replica set and removes that database on completion. It exercises the real Express and Mongoose code with a test identity. It never uses the production URI. The separate `npm test` suite includes simulated connectivity failures, so its expected logs contain `DB_AUTH_FAILED`.
+
+For interactive sign-in authorise the exact local origin `http://localhost:3000` or the primary production origin `https://scalemetricsaat.vercel.app` on the relevant Web client. Omit paths such as `/admin.html`. A Google origin mismatch concerns that pairing. An application-level 403 after a verified login concerns the account allowlist.
+
+## Existing records and demo content
+
+The original sample IDs receive missing service names, images, project objectives, ratings and related details on read. Saved fields take precedence. A legacy quotation marked Completed is an archive entry. Create a fresh quotation to demonstrate acceptance and a linked order. The app does not repopulate the fictional batch during deployment.
+
+Keep private customer links off public channels. A project link grants access until the key or record is removed. The current UI has no automated expiry, key rotation or email delivery. Use a dedicated database for acceptance tests.

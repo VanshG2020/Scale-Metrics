@@ -6,7 +6,9 @@
     "start": "node server.js",
     "test": "node --test",
     "seed:demo": "node scripts/seed-demo.js",
-    "check": "node --check server.js && node --check public/app.js && node --check public/admin.js"
+    "check": "node --check server.js && node --check records.js && node --check public/common.js && node --check public/app.js && node --check public/track.js && node --check public/admin.js",
+    "test:flow": "node --test checks/flow.cjs",
+    "css": "npx --yes tailwindcss@3.4.17 -i utilities.css -o public/tw.css --minify"
   },
   "dependencies": {
     "express": "^4.21.2",

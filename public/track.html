@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="/assets/mark.svg" />
+    <link rel="stylesheet" href="/tw.css" />
+    <link rel="stylesheet" href="/style.css" />
+    <title>Your project | Scale Metrics</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap nav-wrap">
+        <a class="brand" href="/"
+          >S<span class="brand-dot">.</span><span class="brand-name">SCALE METRICS</span></a
+        ><a class="ml-auto text-link" href="/">← Website</a
+        ><button id="theme" class="theme-toggle" aria-label="Toggle colour theme">◐</button>
+      </div>
+    </header>
+    <main class="track wrap">
+      <p class="eyebrow">CLIENT AREA / PRIVATE LINK</p>
+      <h1>Your project</h1>
+      <p>Keep this link private and bookmark it to check progress.</p>
+      <div class="flex gap-3 mb-5">
+        <button id="copy" class="soft">Copy private link</button
+        ><button id="refresh" class="soft">Refresh status</button>
+      </div>
+      <div id="progress"></div>
+      <section id="details" class="contact-form"></section>
+      <form id="feedback" class="contact-form" hidden novalidate>
+        <h3>Review your project</h3>
+        <p>
+          Only your chosen name, rating and review will be visible after approval. Leave personal
+          contact details out.
+        </p>
+        <fieldset>
+          <legend>Your rating</legend>
+          <div id="stars"></div>
+        </fieldset>
+        <label
+          >Public display name<input name="name" minlength="2" maxlength="80" required
+        /></label>
+        <label
+          >Your review<textarea
+            name="message"
+            minlength="5"
+            maxlength="1000"
+            rows="4"
+            required
+          ></textarea>
+        </label>
+        <button type="submit" class="button">Submit for approval</button>
+      </form>
+      <p id="notice" role="status" aria-live="polite"></p>
+    </main>
+    <script src="/common.js"></script>
+    <script src="/track.js"></script>
+  </body>
+</html>
